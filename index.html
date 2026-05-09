@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DStudio — Manikúra & Pedikúra Praha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0706;
+  --bg2: #110d0b;
+  --rose: #c9a07a;
+  --rose2: #e8c9a0;
+  --rose3: #f5e6d3;
+  --text: #f0e8df;
+  --muted: #8a7060;
+  --border: rgba(201,160,122,0.18);
+  --card: rgba(255,255,255,0.03);
+  --glow: rgba(201,160,122,0.12);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* CURSOR */
+.cursor {
+  position: fixed;
+  width: 10px; height: 10px;
+  background: var(--rose);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: transform 0.05s;
+}
+.cursor-ring {
+  position: fixed;
+  width: 36px; height: 36px;
+  border: 1px solid rgba(201,160,122,0.5);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%,-50%);
+  transition: all 0.15s ease;
+}
+.cursor-ring.hover { transform: translate(-50%,-50%) scale(1.8); border-color: var(--rose); background: rgba(201,160,122,0.08); }
+
+/* LOADER */
+#loader {
+  position: fixed; inset: 0;
+  background: var(--bg);
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+#loader.hidden { opacity: 0; visibility: hidden; }
+
+.loader-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(3rem, 8vw, 6rem);
+  letter-spacing: 0.15em;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--rose);
+  animation: revealText 1.2s ease forwards 0.3s;
+  opacity: 0;
+}
+@keyframes revealText {
+  from { opacity: 0; letter-spacing: 0.4em; }
+  to { opacity: 1; letter-spacing: 0.15em; }
+}
+
+.loader-line {
+  width: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--rose), transparent);
+  animation: growLine 1.4s ease forwards 0.8s;
+}
+@keyframes growLine {
+  from { width: 0; opacity: 0; }
+  to { width: min(300px, 70vw); opacity: 1; }
+}
+
+.loader-tagline {
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: 0;
+  animation: fadeUp 0.8s ease forwards 1.4s;
+}
+
+/* PARTICLES BG */
+#particles-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.5;
+}
+
+/* NAV */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  padding: 20px 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  background: rgba(10,7,6,0.6);
+  border-bottom: 1px solid var(--border);
+  opacity: 0;
+  animation: fadeDown 0.8s ease forwards 2s;
+}
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: none; }
+}
+
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  letter-spacing: 0.12em;
+  color: var(--rose);
+  text-decoration: none;
+}
+.nav-logo span { color: var(--text); }
+
+.nav-links {
+  display: flex;
+  gap: 32px;
+  list-style: none;
+}
+.nav-links a {
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transition: color 0.3s;
+}
+.nav-links a:hover { color: var(--rose); }
+
+.lang-switcher {
+  display: flex;
+  gap: 8px;
+}
+.lang-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  padding: 4px 10px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-family: 'DM Sans', sans-serif;
+}
+.lang-btn:hover, .lang-btn.active { color: var(--rose); border-color: var(--rose); background: rgba(201,160,122,0.08); }
+
+.nav-burger {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  flex-direction: column;
+  gap: 5px;
+}
+.nav-burger span {
+  width: 24px; height: 1px;
+  background: var(--rose);
+  transition: all 0.3s;
+  display: block;
+}
+
+/* HERO */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+  padding: 120px 5% 80px;
+  overflow: hidden;
+}
+
+.hero-bg-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  animation: orbFloat 8s ease-in-out infinite;
+}
+.orb1 {
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(201,160,122,0.12) 0%, transparent 70%);
+  top: -100px; right: -100px;
+  animation-delay: 0s;
+}
+.orb2 {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(180,100,80,0.08) 0%, transparent 70%);
+  bottom: 0; left: -100px;
+  animation-delay: -4s;
+}
+@keyframes orbFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-40px) scale(1.05); }
+}
+
+.hero-content {
+  text-align: center;
+  max-width: 800px;
+  position: relative;
+}
+
+.hero-eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--rose);
+  margin-bottom: 24px;
+  opacity: 0;
+  animation: fadeUp 0.8s ease forwards 2.2s;
+}
+
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(3rem, 8vw, 6.5rem);
+  line-height: 1.05;
+  margin-bottom: 12px;
+  opacity: 0;
+  animation: fadeUp 0.9s ease forwards 2.4s;
+}
+.hero-title em {
+  font-style: italic;
+  color: var(--rose);
+  position: relative;
+}
+.hero-title em::after {
+  content: '';
+  position: absolute;
+  bottom: 4px; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--rose), transparent);
+  opacity: 0.5;
+}
+
+.hero-sub {
+  font-size: clamp(0.95rem, 2vw, 1.15rem);
+  color: var(--muted);
+  line-height: 1.7;
+  margin-bottom: 48px;
+  opacity: 0;
+  animation: fadeUp 0.9s ease forwards 2.6s;
+}
+
+.hero-ctas {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+  opacity: 0;
+  animation: fadeUp 0.9s ease forwards 2.8s;
+}
+
+.btn-primary {
+  display: inline-block;
+  padding: 14px 36px;
+  background: linear-gradient(135deg, var(--rose), var(--rose2));
+  color: var(--bg);
+  text-decoration: none;
+  font-size: 0.82rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  border-radius: 2px;
+  font-weight: 500;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s;
+}
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--rose2), var(--rose3));
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.btn-primary:hover::before { opacity: 1; }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(201,160,122,0.3); }
+
+.btn-secondary {
+  display: inline-block;
+  padding: 14px 36px;
+  border: 1px solid var(--rose);
+  color: var(--rose);
+  text-decoration: none;
+  font-size: 0.82rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  border-radius: 2px;
+  transition: all 0.3s;
+}
+.btn-secondary:hover { background: rgba(201,160,122,0.1); transform: translateY(-2px); }
+
+.hero-scroll {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  animation: fadeUp 0.8s ease forwards 3.2s;
+}
+.hero-scroll span {
+  font-size: 0.65rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.scroll-line {
+  width: 1px;
+  height: 50px;
+  background: linear-gradient(to bottom, var(--rose), transparent);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.3; transform: scaleY(1); }
+  50% { opacity: 1; transform: scaleY(1.2); }
+}
+
+/* SECTION SHARED */
+section { position: relative; z-index: 1; }
+
+.section-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--rose);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.section-label::before {
+  content: '';
+  width: 40px; height: 1px;
+  background: var(--rose);
+  opacity: 0.5;
+}
+
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1.15;
+  margin-bottom: 20px;
+}
+.section-title em { font-style: italic; color: var(--rose); }
+
+.section-body {
+  color: var(--muted);
+  line-height: 1.8;
+  max-width: 520px;
+}
+
+/* REVEAL ANIMATION */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* WHY SECTION */
+#why {
+  padding: 120px 5%;
+  background: var(--bg2);
+  overflow: hidden;
+}
+.why-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.why-content { }
+
+.why-features {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: 48px;
+}
+
+.why-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--border);
+  transition: all 0.3s;
+  cursor: default;
+}
+.why-item:first-child { border-top: 1px solid var(--border); }
+.why-item:hover { padding-left: 12px; }
+
+.why-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 0.75rem;
+  color: var(--rose);
+  opacity: 0.6;
+  min-width: 24px;
+  padding-top: 4px;
+}
+.why-text h4 {
+  font-size: 1rem;
+  font-weight: 500;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+.why-text p { font-size: 0.88rem; color: var(--muted); line-height: 1.6; }
+
+.why-visual {
+  position: relative;
+}
+.why-big-num {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(8rem, 18vw, 16rem);
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(201,160,122,0.12);
+  line-height: 1;
+  position: absolute;
+  top: -40px;
+  right: -20px;
+  pointer-events: none;
+  z-index: 0;
+}
+.why-card-stack {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 28px 32px;
+  border-radius: 4px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s;
+}
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px;
+  height: 0;
+  background: linear-gradient(to bottom, var(--rose), var(--rose2));
+  transition: height 0.4s;
+}
+.stat-card:hover { background: rgba(255,255,255,0.05); transform: translateX(8px); border-color: rgba(201,160,122,0.3); }
+.stat-card:hover::before { height: 100%; }
+.stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.8rem;
+  color: var(--rose);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.stat-label { font-size: 0.82rem; color: var(--muted); letter-spacing: 0.05em; }
+
+/* SERVICES */
+#services {
+  padding: 120px 5%;
+  overflow: hidden;
+}
+.services-header {
+  max-width: 1200px;
+  margin: 0 auto 64px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.services-grid {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+
+.service-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 40px 32px;
+  position: relative;
+  overflow: hidden;
+  cursor: default;
+  group: ;
+  transition: all 0.45s cubic-bezier(0.25,0.46,0.45,0.94);
+}
+.service-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(201,160,122,0.06) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.45s;
+}
+.service-card:hover { background: rgba(255,255,255,0.04); transform: translateY(-6px); box-shadow: 0 20px 60px rgba(0,0,0,0.4); border-color: rgba(201,160,122,0.25); z-index: 2; }
+.service-card:hover::after { opacity: 1; }
+
+.service-icon {
+  font-size: 2.5rem;
+  margin-bottom: 20px;
+  display: block;
+  filter: grayscale(0.3);
+  transition: transform 0.4s;
+}
+.service-card:hover .service-icon { transform: scale(1.15) rotate(-5deg); }
+
+.service-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem;
+  margin-bottom: 12px;
+  color: var(--text);
+}
+.service-desc {
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.7;
+  margin-bottom: 24px;
+}
+.service-price {
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--rose);
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin-top: auto;
+}
+.service-line {
+  position: absolute;
+  bottom: 0; left: 0;
+  height: 2px;
+  width: 0;
+  background: linear-gradient(90deg, var(--rose), var(--rose2));
+  transition: width 0.45s ease;
+}
+.service-card:hover .service-line { width: 100%; }
+
+/* GALLERY MARQUEE */
+#gallery {
+  padding: 80px 0;
+  overflow: hidden;
+  background: var(--bg2);
+}
+.gallery-title {
+  text-align: center;
+  margin-bottom: 48px;
+  padding: 0 5%;
+}
+
+.marquee-track {
+  display: flex;
+  gap: 16px;
+  animation: marquee 22s linear infinite;
+  width: max-content;
+}
+.marquee-track2 {
+  animation-direction: reverse;
+  margin-top: 16px;
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-item {
+  width: 200px;
+  height: 200px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  position: relative;
+}
+.marquee-item-inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4rem;
+  position: relative;
+  overflow: hidden;
+}
+.nail-sample {
+  width: 100%; height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+/* Nail art color swatches as visual filler */
+.ns1 { background: linear-gradient(135deg, #1a0a0a 0%, #3d1a1a 100%); }
+.ns2 { background: linear-gradient(135deg, #0a0a1a 0%, #1a1a3d 100%); }
+.ns3 { background: linear-gradient(135deg, #1a1a0a 0%, #3d3d1a 100%); }
+.ns4 { background: linear-gradient(135deg, #0a1a0a 0%, #1a3d1a 100%); }
+.ns5 { background: linear-gradient(135deg, #1a0a1a 0%, #3d1a3d 100%); }
+.ns6 { background: linear-gradient(135deg, #0a1a1a 0%, #1a3d3d 100%); }
+.nail-emoji { font-size: 5rem; }
+
+/* TESTIMONIALS */
+#reviews {
+  padding: 120px 5%;
+}
+.reviews-wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.reviews-header { margin-bottom: 56px; }
+.reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.review-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 32px;
+  border-radius: 4px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s;
+}
+.review-card::before {
+  content: '"';
+  position: absolute;
+  top: -10px;
+  right: 20px;
+  font-family: 'Playfair Display', serif;
+  font-size: 8rem;
+  color: var(--rose);
+  opacity: 0.08;
+  line-height: 1;
+  pointer-events: none;
+}
+.review-card:hover { border-color: rgba(201,160,122,0.3); transform: translateY(-4px); background: rgba(255,255,255,0.04); }
+.review-stars { color: var(--rose); font-size: 0.85rem; margin-bottom: 16px; }
+.review-text { font-size: 0.88rem; line-height: 1.75; color: var(--text); margin-bottom: 20px; font-style: italic; }
+.review-author { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+
+/* BOOKING */
+#booking {
+  padding: 120px 5%;
+  background: var(--bg2);
+}
+.booking-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  text-align: center;
+}
+.booking-inner .section-label { justify-content: center; }
+.booking-inner .section-label::before { display: none; }
+.booking-inner .section-title { margin-bottom: 16px; }
+.booking-inner .section-body { margin: 0 auto 48px; text-align: center; }
+
+.contact-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 48px;
+}
+.contact-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 28px 20px;
+  border-radius: 4px;
+  text-align: center;
+  transition: all 0.35s;
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+.contact-card:hover { border-color: rgba(201,160,122,0.4); background: rgba(255,255,255,0.05); transform: translateY(-4px); }
+.contact-card-icon { font-size: 1.8rem; margin-bottom: 12px; display: block; }
+.contact-card-label { font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.contact-card-value { font-size: 0.9rem; color: var(--rose); }
+
+/* MAP */
+#map-section {
+  padding: 0;
+  height: 480px;
+  position: relative;
+  overflow: hidden;
+}
+#map-section iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  filter: grayscale(1) invert(0.85) sepia(0.2) saturate(0.8);
+}
+.map-overlay {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 80px;
+  background: linear-gradient(to bottom, var(--bg2), transparent);
+  pointer-events: none;
+}
+.map-overlay-bottom {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 80px;
+  background: linear-gradient(to top, var(--bg), transparent);
+  pointer-events: none;
+}
+.map-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 20px 32px;
+  border-radius: 4px;
+  text-align: center;
+  pointer-events: none;
+  z-index: 2;
+  backdrop-filter: blur(12px);
+}
+.map-badge-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2rem;
+  color: var(--rose);
+  margin-bottom: 4px;
+}
+.map-badge-addr { font-size: 0.78rem; color: var(--muted); }
+
+/* FOOTER */
+footer {
+  padding: 60px 5% 30px;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+}
+.footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.footer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 40px;
+  margin-bottom: 48px;
+}
+.footer-brand .nav-logo { font-size: 1.8rem; display: block; margin-bottom: 12px; }
+.footer-tagline { font-size: 0.82rem; color: var(--muted); max-width: 220px; line-height: 1.6; }
+.footer-links h5 {
+  font-size: 0.65rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--rose);
+  margin-bottom: 16px;
+}
+.footer-links ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.footer-links a { color: var(--muted); text-decoration: none; font-size: 0.85rem; transition: color 0.3s; }
+.footer-links a:hover { color: var(--text); }
+.footer-bottom {
+  border-top: 1px solid var(--border);
+  padding-top: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.footer-copy { font-size: 0.75rem; color: var(--muted); }
+.footer-hours { font-size: 0.75rem; color: var(--muted); }
+
+/* MOBILE NAV MENU */
+.mobile-menu {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 999;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+}
+.mobile-menu.open { display: flex; }
+.mobile-menu .nav-links {
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+.mobile-menu .nav-links a { font-size: 1.1rem; }
+.mobile-menu .lang-switcher { justify-content: center; }
+.mobile-close {
+  position: absolute;
+  top: 24px; right: 5%;
+  background: none;
+  border: none;
+  color: var(--rose);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+/* GRADIENT DIVIDER */
+.grad-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--rose), transparent);
+  opacity: 0.2;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* RESPONSIVE */
+@media (max-width: 1024px) {
+  .why-grid { grid-template-columns: 1fr; gap: 48px; }
+  .why-big-num { display: none; }
+  .services-grid { grid-template-columns: repeat(2, 1fr); }
+  .reviews-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+  .nav-links, .lang-switcher { display: none; }
+  .nav-burger { display: flex; }
+  .services-grid { grid-template-columns: 1fr; }
+  .reviews-grid { grid-template-columns: 1fr; }
+  .contact-cards { grid-template-columns: 1fr; }
+  .services-header { flex-direction: column; align-items: flex-start; }
+  .footer-top { flex-direction: column; }
+  .cursor, .cursor-ring { display: none; }
+  body { cursor: auto; }
+  #map-section { height: 360px; }
+  .map-badge { display: none; }
+}
+@media (max-width: 480px) {
+  #hero { padding: 100px 5% 60px; }
+  .hero-ctas { flex-direction: column; align-items: center; }
+  .btn-primary, .btn-secondary { width: 100%; max-width: 300px; text-align: center; }
+}
+
+/* FLOATING CTA */
+.floating-cta {
+  position: fixed;
+  bottom: 32px;
+  right: 5%;
+  z-index: 500;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.4s;
+  pointer-events: none;
+}
+.floating-cta.visible { opacity: 1; transform: none; pointer-events: auto; }
+.floating-cta a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 24px;
+  background: linear-gradient(135deg, var(--rose), var(--rose2));
+  color: var(--bg);
+  text-decoration: none;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 500;
+  border-radius: 2px;
+  box-shadow: 0 8px 32px rgba(201,160,122,0.3);
+  transition: all 0.3s;
+}
+.floating-cta a:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(201,160,122,0.4); }
+</style>
+</head>
+<body>
+
+<!-- CUSTOM CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">D<span style="color:var(--text)">Studio</span></div>
+  <div class="loader-line"></div>
+  <div class="loader-tagline" data-lang="cs">Manikúra & Pedikúra · Praha</div>
+</div>
+
+<!-- CANVAS -->
+<canvas id="particles-canvas"></canvas>
+
+<!-- FLOATING CTA -->
+<div class="floating-cta" id="floatingCta">
+  <a href="tel:+420123456789">
+    <span>📞</span>
+    <span class="t" data-key="bookNow">Rezervovat</span>
+  </a>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">D<span>Studio</span></a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#why" class="t" data-key="navWhy">O nás</a></li>
+    <li><a href="#services" class="t" data-key="navServices">Služby</a></li>
+    <li><a href="#reviews" class="t" data-key="navReviews">Recenze</a></li>
+    <li><a href="#booking" class="t" data-key="navContact">Kontakt</a></li>
+  </ul>
+  <div class="lang-switcher" id="langSwitcher">
+    <button class="lang-btn active" onclick="setLang('cs')">CS</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('de')">DE</button>
+    <button class="lang-btn" onclick="setLang('ru')">RU</button>
+  </div>
+  <button class="nav-burger" id="burger" onclick="openMobileMenu()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" onclick="closeMobileMenu()">✕</button>
+  <ul class="nav-links">
+    <li><a href="#why" onclick="closeMobileMenu()" class="t" data-key="navWhy">O nás</a></li>
+    <li><a href="#services" onclick="closeMobileMenu()" class="t" data-key="navServices">Služby</a></li>
+    <li><a href="#reviews" onclick="closeMobileMenu()" class="t" data-key="navReviews">Recenze</a></li>
+    <li><a href="#booking" onclick="closeMobileMenu()" class="t" data-key="navContact">Kontakt</a></li>
+  </ul>
+  <div class="lang-switcher">
+    <button class="lang-btn active" onclick="setLang('cs');closeMobileMenu()">CS</button>
+    <button class="lang-btn" onclick="setLang('en');closeMobileMenu()">EN</button>
+    <button class="lang-btn" onclick="setLang('de');closeMobileMenu()">DE</button>
+    <button class="lang-btn" onclick="setLang('ru');closeMobileMenu()">RU</button>
+  </div>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-orb orb1"></div>
+  <div class="hero-bg-orb orb2"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow t" data-key="heroEyebrow">Nehtové studio · Praha</div>
+    <h1 class="hero-title">
+      <span class="t" data-key="heroTitle1">Krása v každém</span><br>
+      <em class="t" data-key="heroTitle2">detailu</em>
+    </h1>
+    <p class="hero-sub t" data-key="heroSub">Profesionální manikúra, pedikúra a péče o obočí v srdci Prahy. Váš styl, naše vášeň.</p>
+    <div class="hero-ctas">
+      <a href="#booking" class="btn-primary t" data-key="heroBook">Rezervovat termín</a>
+      <a href="#services" class="btn-secondary t" data-key="heroSee">Naše služby</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span class="t" data-key="scroll">Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- WHY / ADVANTAGES -->
+<section id="why">
+  <div class="why-grid">
+    <div class="why-content reveal">
+      <div class="section-label t" data-key="whyLabel">Proč DStudio</div>
+      <h2 class="section-title t" data-key="whyTitle">Péče, která <em>přetrvává</em></h2>
+      <p class="section-body t" data-key="whyBody">Každá návštěva DStudia je osobní zážitek. Používáme prémiové materiály a osvědčené techniky, aby vaše nehty vydržely krásné co nejdéle.</p>
+      <div class="why-features">
+        <div class="why-item">
+          <span class="why-num">01</span>
+          <div class="why-text">
+            <h4 class="t" data-key="why1h">Prémiové materiály</h4>
+            <p class="t" data-key="why1p">Výhradně certifikované produkty bezpečné pro vaše nehty i pokožku.</p>
+          </div>
+        </div>
+        <div class="why-item">
+          <span class="why-num">02</span>
+          <div class="why-text">
+            <h4 class="t" data-key="why2h">Zkušené specialistky</h4>
+            <p class="t" data-key="why2p">Pravidelné vzdělávání a sledování světových trendů v nail art.</p>
+          </div>
+        </div>
+        <div class="why-item">
+          <span class="why-num">03</span>
+          <div class="why-text">
+            <h4 class="t" data-key="why3h">Hygienické prostředí</h4>
+            <p class="t" data-key="why3p">Sterilní nástroje a dokonalá čistota jsou u nás samozřejmostí.</p>
+          </div>
+        </div>
+        <div class="why-item">
+          <span class="why-num">04</span>
+          <div class="why-text">
+            <h4 class="t" data-key="why4h">Online rezervace</h4>
+            <p class="t" data-key="why4p">Objednejte se pohodlně kdykoli, odkudkoli — za pár sekund.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="why-visual reveal">
+      <div class="why-big-num">D</div>
+      <div class="why-card-stack">
+        <div class="stat-card">
+          <div class="stat-num">5★</div>
+          <div class="stat-label t" data-key="stat1">Hodnocení na Google</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">500+</div>
+          <div class="stat-label t" data-key="stat2">Spokojených klientek</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">3+</div>
+          <div class="stat-label t" data-key="stat3">Roky na trhu</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="grad-divider"></div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="services-header reveal">
+    <div>
+      <div class="section-label t" data-key="servLabel">Ассортимент</div>
+      <h2 class="section-title t" data-key="servTitle">Naše <em>služby</em></h2>
+    </div>
+    <a href="#booking" class="btn-secondary t" data-key="servCta">Objednat se</a>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <span class="service-icon">💅</span>
+      <h3 class="service-name t" data-key="s1name">Klasická manikúra</h3>
+      <p class="service-desc t" data-key="s1desc">Úprava nehtů, péče o kůžičku, leštění a lakování. Elegantní výsledek s trvalostí až 2 týdny.</p>
+      <div class="service-price t" data-key="s1price">od 450 Kč</div>
+      <div class="service-line"></div>
+    </div>
+    <div class="service-card reveal">
+      <span class="service-icon">✨</span>
+      <h3 class="service-name t" data-key="s2name">Gel-lak manikúra</h3>
+      <p class="service-desc t" data-key="s2desc">Géllakový povlak s UV lampou. Odolný lesk a dokonalé barvy s výdrží 3–4 týdny.</p>
+      <div class="service-price t" data-key="s2price">od 650 Kč</div>
+      <div class="service-line"></div>
+    </div>
+    <div class="service-card reveal">
+      <span class="service-icon">🌸</span>
+      <h3 class="service-name t" data-key="s3name">Pedikúra</h3>
+      <p class="service-desc t" data-key="s3desc">Kompletní péče o nohy — odstranění zrohovatělé kůže, úprava nehtů, hydratace a lakování.</p>
+      <div class="service-price t" data-key="s3price">od 700 Kč</div>
+      <div class="service-line"></div>
+    </div>
+    <div class="service-card reveal">
+      <span class="service-icon">💎</span>
+      <h3 class="service-name t" data-key="s4name">Gelové nehty</h3>
+      <p class="service-desc t" data-key="s4desc">Prodloužení nebo zpevnění přirozeného nehtu gelem. Libovolný tvar a délka dle přání.</p>
+      <div class="service-price t" data-key="s4price">od 900 Kč</div>
+      <div class="service-line"></div>
+    </div>
+    <div class="service-card reveal">
+      <span class="service-icon">🎨</span>
+      <h3 class="service-name t" data-key="s5name">Nail Art & Design</h3>
+      <p class="service-desc t" data-key="s5desc">Kreativní zdobení — ombré, mramorování, flíčky, french a avantgardní vzory dle vašeho přání.</p>
+      <div class="service-price t" data-key="s5price">od 150 Kč/nehet</div>
+      <div class="service-line"></div>
+    </div>
+    <div class="service-card reveal">
+      <span class="service-icon">🌿</span>
+      <h3 class="service-name t" data-key="s6name">Péče o obočí</h3>
+      <p class="service-desc t" data-key="s6desc">Korekce, barvení a laminace obočí. Přirozený výraz, který rámuje váš pohled.</p>
+      <div class="service-price t" data-key="s6price">od 300 Kč</div>
+      <div class="service-line"></div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY MARQUEE -->
+<section id="gallery">
+  <div class="gallery-title reveal">
+    <div class="section-label" style="justify-content:center;"><span class="t" data-key="gallLabel">Naše práce</span></div>
+    <h2 class="section-title" style="text-align:center" class="t"><span class="t" data-key="gallTitle">Inspirace z</span> <em><span class="t" data-key="gallTitle2">DStudia</span></em></h2>
+  </div>
+  <div class="marquee-track" id="marquee1">
+    <div class="marquee-item"><div class="nail-sample ns1"><span class="nail-emoji">💅</span></div></div>
+    <div class="marquee-item"><div class="nail-sample ns2"><span class="nail-emoji">✨</span></div></div>
+    <div class="marquee-item"><div class="nail-sample ns3"><span class="nail-emoji">🌸</span></div></div>
+    <div class="marquee-item"><div class="nail-sample ns4"><span class="nail-emoji">💎</span></div></div>
+    <div class="marquee-item"><div class="nail-sample ns5"><span class="nail-emoji">🎨</span></div></div>
+    <div class="marquee-item"><div class="nail-sample ns6"><span class="nail-emoji">🌿</span></div></div>
+    <div class="marquee-item"><div class="nail-sample ns1"><span class="nail-emoji">💅</span></div></div>
+    <div class="marquee-item"><div class="nail-sample ns2"><span class="nail-emoji">✨</span></div></div>
+    <div class="marquee-item"><div class="nail-sample ns3"><span class="nail-emoji">🌸</span></div></div>
+    <div class="marquee-item"><div class="nail-sample ns4"><span class="nail-emoji">💎</span></div></div>
+    <div class="marquee-item"><div class="nail-sample ns5"><span class="nail-emoji">🎨</span></div></div>
+    <div class="marquee-item"><div class="nail-sample ns6"><span class="nail-emoji">🌿</span></div></div>
+  </div>
+  <div class="marquee-track marquee-track2" style="margin-top:16px;">
+    <div class="marquee-item"><div class="nail-sample ns6"><span class="nail-emoji">🌺</span></div></div>
+    <div class="marquee-item"><div class="nail-sample ns5"><span class="nail-emoji">🦋</span></div></div>
+    <div class="marquee-item"><div class="nail-sample ns4"><span class="nail-emoji">🌙</span></div></div>
+    <div class="marquee-item"><div class="nail-sample ns3"><span class="nail-emoji">⭐</span></div></div>
+    <div class="marquee-item"><div class="nail-sample ns2"><span class="nail-emoji">🌹</span></div></div>
+    <div class="marquee-item"><div class="nail-sample ns1"><span class="nail-emoji">👑</span></div></div>
+    <div class="marquee-item"><div class="nail-sample ns6"><span class="nail-emoji">🌺</span></div></div>
+    <div class="marquee-item"><div class="nail-sample ns5"><span class="nail-emoji">🦋</span></div></div>
+    <div class="marquee-item"><div class="nail-sample ns4"><span class="nail-emoji">🌙</span></div></div>
+    <div class="marquee-item"><div class="nail-sample ns3"><span class="nail-emoji">⭐</span></div></div>
+    <div class="marquee-item"><div class="nail-sample ns2"><span class="nail-emoji">🌹</span></div></div>
+    <div class="marquee-item"><div class="nail-sample ns1"><span class="nail-emoji">👑</span></div></div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section id="reviews">
+  <div class="reviews-wrap">
+    <div class="reviews-header reveal">
+      <div class="section-label t" data-key="revLabel">Google recenze</div>
+      <h2 class="section-title t" data-key="revTitle">Co říkají naše <em>klientky</em></h2>
+    </div>
+    <div class="reviews-grid">
+      <div class="review-card reveal">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text t" data-key="rev1text">Naprosto perfektní salon! Paní je velmi zručná a milá. Výsledek překonal moje očekávání — nehty jsou krásné a vydrží déle než kdekoliv jinde.</p>
+        <div class="review-author">Petra K. · Praha</div>
+      </div>
+      <div class="review-card reveal">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text t" data-key="rev2text">Chodím na pedikúru pravidelně a DStudio je moje stálá volba. Čisté prostředí, precizní práce a příjemná atmosféra. Vřele doporučuji!</p>
+        <div class="review-author">Monika S. · Praha</div>
+      </div>
+      <div class="review-card reveal">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text t" data-key="rev3text">Super salon, skvělé ceny na kvalitu, která se nabízí. Gel-lak mi vydržel přes 4 týdny bez odprýskání. Určitě se vrátím!</p>
+        <div class="review-author">Jana M. · Praha</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BOOKING / CONTACT -->
+<section id="booking">
+  <div class="booking-inner">
+    <div class="section-label reveal t" data-key="bookLabel">Rezervace & Kontakt</div>
+    <h2 class="section-title reveal t" data-key="bookTitle">Objednejte se <em>online</em></h2>
+    <p class="section-body reveal t" data-key="bookBody">Kontaktujte nás telefonicky, přes Instagram nebo e-mailem. Reagujeme rychle a rádi vám najdeme termín dle vašich potřeb.</p>
+    <div class="contact-cards reveal">
+      <a href="tel:+420123456789" class="contact-card">
+        <span class="contact-card-icon">📞</span>
+        <div class="contact-card-label t" data-key="phone">Telefon</div>
+        <div class="contact-card-value">+420 123 456 789</div>
+      </a>
+      <a href="https://www.instagram.com/" target="_blank" class="contact-card">
+        <span class="contact-card-icon">📸</span>
+        <div class="contact-card-label">Instagram</div>
+        <div class="contact-card-value">@dstudio_praha</div>
+      </a>
+      <div class="contact-card">
+        <span class="contact-card-icon">🕐</span>
+        <div class="contact-card-label t" data-key="hours">Otevírací doba</div>
+        <div class="contact-card-value t" data-key="hoursVal">Po–So 9:00–19:00</div>
+      </div>
+    </div>
+    <a href="tel:+420123456789" class="btn-primary reveal t" data-key="callUs" style="display:inline-block">Zavolat nám</a>
+  </div>
+</section>
+
+<!-- MAP -->
+<section id="map-section">
+  <div class="map-overlay"></div>
+  <iframe
+    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2559.8!2d14.4290384!3d50.0997987!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470b95d89c62c23b%3A0x1247a3cdc8e96b43!2sDStudio%20%7C%20Manik%C3%BAra%2C%20Pedikura%2C%20Obo%C4%8D%C3%AD!5e0!3m2!1scs!2scz!4v1700000000000!5m2!1scs!2scz"
+    allowfullscreen=""
+    loading="lazy"
+    referrerpolicy="no-referrer-when-downgrade">
+  </iframe>
+  <div class="map-overlay-bottom"></div>
+  <div class="map-badge">
+    <div class="map-badge-name">DStudio</div>
+    <div class="map-badge-addr">Praha, Česká republika</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="#hero" class="nav-logo">D<span>Studio</span></a>
+        <p class="footer-tagline t" data-key="footerTagline">Profesionální péče o nehty a obočí v srdci Prahy.</p>
+      </div>
+      <div class="footer-links">
+        <h5 class="t" data-key="footNav">Navigace</h5>
+        <ul>
+          <li><a href="#why" class="t" data-key="navWhy">O nás</a></li>
+          <li><a href="#services" class="t" data-key="navServices">Služby</a></li>
+          <li><a href="#reviews" class="t" data-key="navReviews">Recenze</a></li>
+          <li><a href="#booking" class="t" data-key="navContact">Kontakt</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h5 class="t" data-key="footServices">Služby</h5>
+        <ul>
+          <li><a href="#services" class="t" data-key="s1name">Klasická manikúra</a></li>
+          <li><a href="#services" class="t" data-key="s2name">Gel-lak manikúra</a></li>
+          <li><a href="#services" class="t" data-key="s3name">Pedikúra</a></li>
+          <li><a href="#services" class="t" data-key="s6name">Péče o obočí</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h5 class="t" data-key="footContact">Kontakt</h5>
+        <ul>
+          <li><a href="tel:+420123456789">+420 123 456 789</a></li>
+          <li><a href="https://www.instagram.com/" target="_blank">@dstudio_praha</a></li>
+          <li><a href="#map-section">Praha, CZ</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2025 DStudio. <span class="t" data-key="footRights">Všechna práva vyhrazena.</span></div>
+      <div class="footer-hours t" data-key="footHours">Po–So 9:00–19:00</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ===== TRANSLATIONS =====
+const T = {
+  cs: {
+    heroEyebrow: 'Nehtové studio · Praha',
+    heroTitle1: 'Krása v každém',
+    heroTitle2: 'detailu',
+    heroSub: 'Profesionální manikúra, pedikúra a péče o obočí v srdci Prahy. Váš styl, naše vášeň.',
+    heroBook: 'Rezervovat termín',
+    heroSee: 'Naše služby',
+    scroll: 'Scroll',
+    navWhy: 'O nás',
+    navServices: 'Služby',
+    navReviews: 'Recenze',
+    navContact: 'Kontakt',
+    whyLabel: 'Proč DStudio',
+    whyTitle: 'Péče, která přetrvává',
+    whyBody: 'Každá návštěva DStudia je osobní zážitek. Používáme prémiové materiály a osvědčené techniky, aby vaše nehty vydržely krásné co nejdéle.',
+    why1h: 'Prémiové materiály',
+    why1p: 'Výhradně certifikované produkty bezpečné pro vaše nehty i pokožku.',
+    why2h: 'Zkušené specialistky',
+    why2p: 'Pravidelné vzdělávání a sledování světových trendů v nail art.',
+    why3h: 'Hygienické prostředí',
+    why3p: 'Sterilní nástroje a dokonalá čistota jsou u nás samozřejmostí.',
+    why4h: 'Online rezervace',
+    why4p: 'Objednejte se pohodlně kdykoli, odkudkoli — za pár sekund.',
+    stat1: 'Hodnocení na Google',
+    stat2: 'Spokojených klientek',
+    stat3: 'Roky na trhu',
+    servLabel: 'Ассортимент',
+    servTitle: 'Naše služby',
+    servCta: 'Objednat se',
+    s1name: 'Klasická manikúra',
+    s1desc: 'Úprava nehtů, péče o kůžičku, leštění a lakování. Elegantní výsledek s trvalostí až 2 týdny.',
+    s1price: 'od 450 Kč',
+    s2name: 'Gel-lak manikúra',
+    s2desc: 'Géllakový povlak s UV lampou. Odolný lesk a dokonalé barvy s výdrží 3–4 týdny.',
+    s2price: 'od 650 Kč',
+    s3name: 'Pedikúra',
+    s3desc: 'Kompletní péče o nohy — odstranění zrohovatělé kůže, úprava nehtů, hydratace a lakování.',
+    s3price: 'od 700 Kč',
+    s4name: 'Gelové nehty',
+    s4desc: 'Prodloužení nebo zpevnění přirozeného nehtu gelem. Libovolný tvar a délka dle přání.',
+    s4price: 'od 900 Kč',
+    s5name: 'Nail Art & Design',
+    s5desc: 'Kreativní zdobení — ombré, mramorování, flíčky, french a avantgardní vzory dle vašeho přání.',
+    s5price: 'od 150 Kč/nehet',
+    s6name: 'Péče o obočí',
+    s6desc: 'Korekce, barvení a laminace obočí. Přirozený výraz, který rámuje váš pohled.',
+    s6price: 'od 300 Kč',
+    gallLabel: 'Naše práce',
+    gallTitle: 'Inspirace z',
+    gallTitle2: 'DStudia',
+    revLabel: 'Google recenze',
+    revTitle: 'Co říkají naše klientky',
+    rev1text: 'Naprosto perfektní salon! Paní je velmi zručná a milá. Výsledek překonal moje očekávání — nehty jsou krásné a vydrží déle než kdekoliv jinde.',
+    rev2text: 'Chodím na pedikúru pravidelně a DStudio je moje stálá volba. Čisté prostředí, precizní práce a příjemná atmosféra. Vřele doporučuji!',
+    rev3text: 'Super salon, skvělé ceny na kvalitu, která se nabízí. Gel-lak mi vydržel přes 4 týdny bez odprýskání. Určitě se vrátím!',
+    bookLabel: 'Rezervace & Kontakt',
+    bookTitle: 'Objednejte se online',
+    bookBody: 'Kontaktujte nás telefonicky, přes Instagram nebo e-mailem. Reagujeme rychle a rádi vám najdeme termín dle vašich potřeb.',
+    phone: 'Telefon',
+    hours: 'Otevírací doba',
+    hoursVal: 'Po–So 9:00–19:00',
+    callUs: 'Zavolat nám',
+    bookNow: 'Rezervovat',
+    footerTagline: 'Profesionální péče o nehty a obočí v srdci Prahy.',
+    footNav: 'Navigace',
+    footServices: 'Služby',
+    footContact: 'Kontakt',
+    footRights: 'Všechna práva vyhrazena.',
+    footHours: 'Po–So 9:00–19:00',
+  },
+  en: {
+    heroEyebrow: 'Nail Studio · Prague',
+    heroTitle1: 'Beauty in every',
+    heroTitle2: 'detail',
+    heroSub: 'Professional manicure, pedicure and eyebrow care in the heart of Prague. Your style, our passion.',
+    heroBook: 'Book an appointment',
+    heroSee: 'Our services',
+    scroll: 'Scroll',
+    navWhy: 'About',
+    navServices: 'Services',
+    navReviews: 'Reviews',
+    navContact: 'Contact',
+    whyLabel: 'Why DStudio',
+    whyTitle: 'Care that lasts',
+    whyBody: 'Every visit to DStudio is a personal experience. We use premium materials and proven techniques to keep your nails beautiful as long as possible.',
+    why1h: 'Premium materials',
+    why1p: 'Exclusively certified products safe for your nails and skin.',
+    why2h: 'Experienced specialists',
+    why2p: 'Regular training and following global nail art trends.',
+    why3h: 'Hygienic environment',
+    why3p: 'Sterile tools and impeccable cleanliness are our standard.',
+    why4h: 'Online booking',
+    why4p: 'Book comfortably anytime, anywhere — in seconds.',
+    stat1: 'Google rating',
+    stat2: 'Happy clients',
+    stat3: 'Years on market',
+    servLabel: 'Services',
+    servTitle: 'Our services',
+    servCta: 'Book now',
+    s1name: 'Classic manicure',
+    s1desc: 'Nail shaping, cuticle care, polishing and nail polish. Elegant results lasting up to 2 weeks.',
+    s1price: 'from 450 CZK',
+    s2name: 'Gel-lac manicure',
+    s2desc: 'Gel polish with UV lamp. Resistant shine and perfect colors lasting 3–4 weeks.',
+    s2price: 'from 650 CZK',
+    s3name: 'Pedicure',
+    s3desc: 'Complete foot care — callus removal, nail shaping, hydration and polish.',
+    s3price: 'from 700 CZK',
+    s4name: 'Gel nails',
+    s4desc: 'Extension or strengthening of natural nails with gel. Any shape and length you desire.',
+    s4price: 'from 900 CZK',
+    s5name: 'Nail Art & Design',
+    s5desc: 'Creative decoration — ombré, marbling, foils, french and avant-garde patterns to your taste.',
+    s5price: 'from 150 CZK/nail',
+    s6name: 'Eyebrow care',
+    s6desc: 'Correction, tinting and lamination of eyebrows. Natural expression that frames your look.',
+    s6price: 'from 300 CZK',
+    gallLabel: 'Our work',
+    gallTitle: 'Inspiration from',
+    gallTitle2: 'DStudio',
+    revLabel: 'Google reviews',
+    revTitle: 'What our clients say',
+    rev1text: 'Absolutely perfect salon! The specialist is very skilled and kind. The result exceeded my expectations — nails are beautiful and last longer than anywhere else.',
+    rev2text: 'I come for pedicures regularly and DStudio is my go-to choice. Clean environment, precise work and pleasant atmosphere. Highly recommended!',
+    rev3text: 'Great salon, excellent prices for the quality offered. My gel-lac lasted over 4 weeks without chipping. Definitely coming back!',
+    bookLabel: 'Booking & Contact',
+    bookTitle: 'Book online',
+    bookBody: 'Contact us by phone, via Instagram or email. We respond quickly and will find a time that suits you.',
+    phone: 'Phone',
+    hours: 'Opening hours',
+    hoursVal: 'Mon–Sat 9:00–19:00',
+    callUs: 'Call us',
+    bookNow: 'Book now',
+    footerTagline: 'Professional nail and eyebrow care in the heart of Prague.',
+    footNav: 'Navigation',
+    footServices: 'Services',
+    footContact: 'Contact',
+    footRights: 'All rights reserved.',
+    footHours: 'Mon–Sat 9:00–19:00',
+  },
+  de: {
+    heroEyebrow: 'Nagelstudio · Prag',
+    heroTitle1: 'Schönheit in jedem',
+    heroTitle2: 'Detail',
+    heroSub: 'Professionelle Maniküre, Pediküre und Augenbrauenpflege im Herzen von Prag. Ihr Stil, unsere Leidenschaft.',
+    heroBook: 'Termin buchen',
+    heroSee: 'Unsere Leistungen',
+    scroll: 'Scrollen',
+    navWhy: 'Über uns',
+    navServices: 'Leistungen',
+    navReviews: 'Bewertungen',
+    navContact: 'Kontakt',
+    whyLabel: 'Warum DStudio',
+    whyTitle: 'Pflege, die bleibt',
+    whyBody: 'Jeder Besuch in DStudio ist ein persönliches Erlebnis. Wir verwenden erstklassige Materialien und bewährte Techniken.',
+    why1h: 'Premium-Materialien',
+    why1p: 'Ausschließlich zertifizierte Produkte, sicher für Ihre Nägel und Haut.',
+    why2h: 'Erfahrene Spezialistinnen',
+    why2p: 'Regelmäßige Schulungen und Verfolgung globaler Nail-Art-Trends.',
+    why3h: 'Hygienische Umgebung',
+    why3p: 'Sterile Werkzeuge und makellose Sauberkeit sind bei uns Standard.',
+    why4h: 'Online-Buchung',
+    why4p: 'Bequem jederzeit und überall buchen — in Sekunden.',
+    stat1: 'Google-Bewertung',
+    stat2: 'Zufriedene Kundinnen',
+    stat3: 'Jahre am Markt',
+    servLabel: 'Angebot',
+    servTitle: 'Unsere Leistungen',
+    servCta: 'Jetzt buchen',
+    s1name: 'Klassische Maniküre',
+    s1desc: 'Nagelformung, Nagelhautpflege, Polieren und Lackieren. Elegante Ergebnisse bis zu 2 Wochen.',
+    s1price: 'ab 450 CZK',
+    s2name: 'Gel-Lack Maniküre',
+    s2desc: 'Gel-Lack mit UV-Lampe. Widerstandsfähiger Glanz mit 3–4 Wochen Haltbarkeit.',
+    s2price: 'ab 650 CZK',
+    s3name: 'Pediküre',
+    s3desc: 'Komplette Fußpflege — Hornhautentfernung, Nagelformung, Hydration und Lackierung.',
+    s3price: 'ab 700 CZK',
+    s4name: 'Gel-Nägel',
+    s4desc: 'Verlängerung oder Verstärkung des natürlichen Nagels mit Gel. Jede Form und Länge.',
+    s4price: 'ab 900 CZK',
+    s5name: 'Nail Art & Design',
+    s5desc: 'Kreative Dekoration — Ombré, Marmorierung, Folie, French und Avantgarde-Muster.',
+    s5price: 'ab 150 CZK/Nagel',
+    s6name: 'Augenbrauenpflege',
+    s6desc: 'Korrektur, Färbung und Laminierung. Natürlicher Ausdruck, der Ihren Blick einrahmt.',
+    s6price: 'ab 300 CZK',
+    gallLabel: 'Unsere Arbeit',
+    gallTitle: 'Inspiration aus',
+    gallTitle2: 'DStudio',
+    revLabel: 'Google-Bewertungen',
+    revTitle: 'Was unsere Kundinnen sagen',
+    rev1text: 'Absolut perfekter Salon! Die Spezialistin ist sehr geschickt und freundlich. Das Ergebnis hat meine Erwartungen übertroffen.',
+    rev2text: 'Ich komme regelmäßig zur Pediküre und DStudio ist meine feste Wahl. Saubere Umgebung, präzise Arbeit und angenehme Atmosphäre.',
+    rev3text: 'Toller Salon, hervorragende Preise für die gebotene Qualität. Mein Gel-Lack hielt über 4 Wochen ohne Absplittern.',
+    bookLabel: 'Buchung & Kontakt',
+    bookTitle: 'Online buchen',
+    bookBody: 'Kontaktieren Sie uns per Telefon, Instagram oder E-Mail. Wir antworten schnell und finden einen passenden Termin.',
+    phone: 'Telefon',
+    hours: 'Öffnungszeiten',
+    hoursVal: 'Mo–Sa 9:00–19:00',
+    callUs: 'Anrufen',
+    bookNow: 'Buchen',
+    footerTagline: 'Professionelle Nagel- und Augenbrauenpflege im Herzen von Prag.',
+    footNav: 'Navigation',
+    footServices: 'Leistungen',
+    footContact: 'Kontakt',
+    footRights: 'Alle Rechte vorbehalten.',
+    footHours: 'Mo–Sa 9:00–19:00',
+  },
+  ru: {
+    heroEyebrow: 'Ногтевая студия · Прага',
+    heroTitle1: 'Красота в каждой',
+    heroTitle2: 'детали',
+    heroSub: 'Профессиональный маникюр, педикюр и уход за бровями в сердце Праги. Ваш стиль — наша страсть.',
+    heroBook: 'Записаться',
+    heroSee: 'Наши услуги',
+    scroll: 'Вниз',
+    navWhy: 'О нас',
+    navServices: 'Услуги',
+    navReviews: 'Отзывы',
+    navContact: 'Контакты',
+    whyLabel: 'Почему DStudio',
+    whyTitle: 'Забота, которая остаётся',
+    whyBody: 'Каждый визит в DStudio — это личный опыт. Мы используем премиальные материалы и проверенные техники, чтобы ваши ногти оставались красивыми как можно дольше.',
+    why1h: 'Премиальные материалы',
+    why1p: 'Только сертифицированные продукты, безопасные для ваших ногтей и кожи.',
+    why2h: 'Опытные специалисты',
+    why2p: 'Регулярное обучение и следование мировым трендам в нейл-арте.',
+    why3h: 'Гигиеничная среда',
+    why3p: 'Стерильные инструменты и безупречная чистота — наш стандарт.',
+    why4h: 'Онлайн-запись',
+    why4p: 'Запишитесь удобно в любое время — за несколько секунд.',
+    stat1: 'Рейтинг Google',
+    stat2: 'Довольных клиентов',
+    stat3: 'Лет на рынке',
+    servLabel: 'Ассортимент',
+    servTitle: 'Наши услуги',
+    servCta: 'Записаться',
+    s1name: 'Классический маникюр',
+    s1desc: 'Форма ногтей, уход за кутикулой, полировка и лак. Элегантный результат до 2 недель.',
+    s1price: 'от 450 CZK',
+    s2name: 'Гель-лак маникюр',
+    s2desc: 'Гель-лаковое покрытие с UV-лампой. Стойкий блеск и идеальные цвета на 3–4 недели.',
+    s2price: 'от 650 CZK',
+    s3name: 'Педикюр',
+    s3desc: 'Полный уход за ногами — удаление огрубевшей кожи, коррекция ногтей, увлажнение и лак.',
+    s3price: 'от 700 CZK',
+    s4name: 'Гелевые ногти',
+    s4desc: 'Наращивание или укрепление натурального ногтя гелем. Любая форма и длина по желанию.',
+    s4price: 'от 900 CZK',
+    s5name: 'Нейл-арт & Дизайн',
+    s5desc: 'Творческое оформление — омбре, мраморирование, фольга, французский маникюр и авангардные узоры.',
+    s5price: 'от 150 CZK/ноготь',
+    s6name: 'Уход за бровями',
+    s6desc: 'Коррекция, окрашивание и ламинирование бровей. Естественный взгляд, обрамлённый идеально.',
+    s6price: 'от 300 CZK',
+    gallLabel: 'Наши работы',
+    gallTitle: 'Вдохновение из',
+    gallTitle2: 'DStudio',
+    revLabel: 'Отзывы Google',
+    revTitle: 'Что говорят наши клиентки',
+    rev1text: 'Абсолютно идеальный салон! Мастер очень умелая и добрая. Результат превзошёл ожидания — ногти красивые и держатся дольше, чем где-либо ещё.',
+    rev2text: 'Хожу на педикюр регулярно, и DStudio — мой постоянный выбор. Чистая обстановка, точная работа и приятная атмосфера. Очень рекомендую!',
+    rev3text: 'Отличный салон, прекрасные цены за предложенное качество. Гель-лак продержался более 4 недель без сколов. Обязательно вернусь!',
+    bookLabel: 'Запись & Контакты',
+    bookTitle: 'Запишитесь онлайн',
+    bookBody: 'Свяжитесь с нами по телефону, через Instagram или по email. Мы отвечаем быстро и подберём удобное для вас время.',
+    phone: 'Телефон',
+    hours: 'Часы работы',
+    hoursVal: 'Пн–Сб 9:00–19:00',
+    callUs: 'Позвонить нам',
+    bookNow: 'Записаться',
+    footerTagline: 'Профессиональный уход за ногтями и бровями в сердце Праги.',
+    footNav: 'Навигация',
+    footServices: 'Услуги',
+    footContact: 'Контакты',
+    footRights: 'Все права защищены.',
+    footHours: 'Пн–Сб 9:00–19:00',
+  }
+};
+
+let currentLang = 'cs';
+
+function setLang(lang) {
+  currentLang = lang;
+  document.documentElement.lang = lang;
+  const data = T[lang];
+  document.querySelectorAll('.t[data-key]').forEach(el => {
+    const key = el.dataset.key;
+    if (data[key]) el.textContent = data[key];
+  });
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.textContent === lang.toUpperCase());
+  });
+  // update all lang switcher buttons
+  document.querySelectorAll('[id="langSwitcher"] .lang-btn, .mobile-menu .lang-btn').forEach(btn => {
+    const btnLang = btn.onclick.toString().match(/'(\w+)'/)?.[1];
+    if (btnLang) btn.classList.toggle('active', btnLang === lang);
+  });
+}
+
+// ===== LOADER =====
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+  }, 2400);
+});
+
+// ===== CURSOR =====
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+});
+
+function animRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+
+document.querySelectorAll('a, button, .service-card, .stat-card, .review-card, .contact-card, .why-item').forEach(el => {
+  el.addEventListener('mouseenter', () => ring.classList.add('hover'));
+  el.addEventListener('mouseleave', () => ring.classList.remove('hover'));
+});
+
+// ===== PARTICLES =====
+const canvas = document.getElementById('particles-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * canvas.width;
+    this.y = Math.random() * canvas.height;
+    this.size = Math.random() * 1.5 + 0.3;
+    this.speedX = (Math.random() - 0.5) * 0.3;
+    this.speedY = (Math.random() - 0.5) * 0.3;
+    this.alpha = Math.random() * 0.5 + 0.1;
+    this.color = Math.random() > 0.5 ? '201,160,122' : '240,232,223';
+  }
+  update() {
+    this.x += this.speedX;
+    this.y += this.speedY;
+    if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) this.reset();
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${this.color},${this.alpha})`;
+    ctx.fill();
+  }
+}
+
+for (let i = 0; i < 80; i++) particles.push(new Particle());
+
+function animParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(animParticles);
+}
+animParticles();
+
+// ===== SCROLL REVEAL =====
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => entry.target.classList.add('visible'), i * 80);
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ===== FLOATING CTA =====
+const floatingCta = document.getElementById('floatingCta');
+window.addEventListener('scroll', () => {
+  floatingCta.classList.toggle('visible', window.scrollY > 400);
+});
+
+// ===== MOBILE MENU =====
+function openMobileMenu() { document.getElementById('mobileMenu').classList.add('open'); }
+function closeMobileMenu() { document.getElementById('mobileMenu').classList.remove('open'); }
+
+// ===== STAGGERED CARD REVEAL =====
+document.querySelectorAll('.service-card').forEach((card, i) => {
+  card.style.transitionDelay = `${i * 0.07}s`;
+});
+document.querySelectorAll('.review-card').forEach((card, i) => {
+  card.style.transitionDelay = `${i * 0.1}s`;
+});
+</script>
+</body>
+</html>
